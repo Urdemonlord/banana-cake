@@ -20,10 +20,12 @@ if (length < 1 || length > 1000 || ENTRY.trim().length === 0) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+// Guard: never let trailing whitespace slip into the graded entry.
+const text = ENTRY.trimEnd();
+writeFileSync(join(outDir, "entry.txt"), text, "utf8");
 // Round-trip: a partial write or encoding slip must fail loudly here,
 // not surface later as a mismatched entry at grading time.
-if (readFileSync(join(outDir, "entry.txt"), "utf8") !== ENTRY) {
+if (readFileSync(join(outDir, "entry.txt"), "utf8") !== text) {
   throw new Error("entry.txt round-trip mismatch");
 }
 console.log(`wrote ${join(outDir, "entry.txt")} (${length} characters)`);
